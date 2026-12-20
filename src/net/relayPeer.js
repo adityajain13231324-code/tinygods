@@ -4,7 +4,7 @@
 //   peer.on('open' | 'connection' | 'error'), peer.connect(id) -> conn, peer.destroy()
 //   conn.open, conn.send(msg), conn.on('open' | 'data' | 'close'), conn.close()
 // Because the relay is a plain secure WebSocket (port 443), it works on school, office and mobile networks
-// that block WebRTC. A sleeping free host takes up to a minute to wake, so we poke its /health first.
+// that block WebRTC. A sleeping free host takes up to a minute to wake, so we poke it first.
 
 class Emitter {
   constructor() { this.h = {}; }
@@ -55,9 +55,10 @@ export class RelayPeer extends Emitter {
     ws.onmessage = (ev) => { try { this._onMessage(JSON.parse(ev.data)); } catch { /* ignore junk */ } };
   }
 
-  /** Free hosts sleep; fetching /health wakes them (up to ~60 s). Failure here is fine: the socket attempt reports it. */
+  /** Free hosts sleep; fetching the relay's root page wakes them (up to ~60 s). Failure here is fine: the socket attempt
+   *  reports it. Not /health: Brave's shields block cross-site requests to /health, which made every room wait a minute. */
   async _wake() {
-    const health = this.url.replace(/^ws/, 'http').replace(/\/+$/, '') + '/health';
+    const health = this.url.replace(/^ws/, 'http').replace(/\/+$/, '') + '/';
     const until = Date.now() + 60000;
     while (!this.destroyed && Date.now() < until) {
       try {
