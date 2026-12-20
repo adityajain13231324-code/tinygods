@@ -1,4 +1,5 @@
-# Render blueprint for the Tiny Gods turn relay (free plan: it sleeps when idle and the game wakes it).
+# Render blueprint for Tiny Gods: the turn relay (free plan: it sleeps when idle and the game wakes it)
+# and the game itself as a free static site.
 # Paths are from the repo root and spelled out, so no rootDir is needed.
 services:
   - type: web
@@ -12,3 +13,22 @@ services:
     envVars:
       - key: PORT
         value: "8787"
+
+  # The game itself (main web address): a free static site built from main with Vite.
+  # It uses the relay above by default (src/net/transport.js).
+  - type: web
+    name: tinygods
+    runtime: static
+    branch: main
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeploy: true
+    buildFilter:
+      ignoredPaths:
+        - relay/**
+        - docs/**
+        - tools/**
+        - "*.md"
+    envVars:
+      - key: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD
+        value: "1"
